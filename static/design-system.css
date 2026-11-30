@@ -1,125 +1,357 @@
-/* =====================================================================
-   Design system do Assistente de Risco de Crédito
-   ---------------------------------------------------------------------
-   Tudo o que define a "cara" do app fica aqui, em variáveis (tokens).
-   Para mudar uma cor ou um espaçamento no app inteiro, mude só o token.
-   Documentação: DESIGN.md (na raiz do projeto).
-   ===================================================================== */
+/* ==========================================================================
+   Assistente de Risco de Crédito — Design System (direção "Fusão")
+   Tokens + componentes reutilizáveis. O layout da página fica no <style>
+   do index.html.
+   ========================================================================== */
 
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap");
+
+/* --------------------------------------------------------------------------
+   1. TOKENS
+   -------------------------------------------------------------------------- */
 :root {
-  /* ---- Cores: base clara ---- */
-  --cor-fundo: #f7f9fb;          /* fundo da página */
-  --cor-superficie: #ffffff;     /* cartões, campo de texto */
-  --cor-superficie-2: #f1f5f9;   /* áreas sutis (balão do usuário, sugestões) */
-  --cor-borda: #e2e8f0;
-  --cor-borda-forte: #cbd5e1;
+  /* Superfícies */
+  --cor-fundo:            #FAFAFC;
+  --cor-superficie:       #FFFFFF;
+  --cor-superficie-vidro: rgba(255, 255, 255, 0.85);
+  --cor-borda:            #E2E5EF;
+  --cor-borda-hover:      #B9C0FF;
 
-  /* ---- Cores: texto ---- */
-  --cor-texto: #1e293b;
-  --cor-texto-2: #475569;
-  --cor-texto-suave: #94a3b8;
+  /* Texto (todos ≥ 4.5:1 sobre --cor-fundo) */
+  --cor-texto:            #12162B;
+  --cor-texto-suave:      #4A5170;
+  --cor-texto-discreto:   #5E6584;
+  --cor-texto-etiqueta:   #3B4160;
+  --cor-placeholder:      #6B7290;
 
-  /* ---- Cores: destaque (azul claro) ---- */
-  --cor-primaria: #3b82c4;
-  --cor-primaria-forte: #2f6ea8;
-  --cor-primaria-clara: #e8f1fa;
+  /* Marca */
+  --cor-primaria:   #4F5BFF;
+  --cor-secundaria: #B04CFF;
+  --cor-destaque:   #FF7A59;
+  --cor-brilho:     #5A4DFF;   /* pontos acesos do holofote */
+  --cor-sucesso:    #12B886;
+  --cor-erro:       #E03131;
 
-  /* ---- Cores: estados ---- */
-  --cor-sucesso: #2f855a;
-  --cor-sucesso-clara: #e9f6ee;
-  --cor-alerta: #b7791f;
-  --cor-alerta-clara: #fdf6e7;
-  --cor-erro: #c0392b;
-  --cor-erro-clara: #fdeeee;
+  /* Gradientes */
+  --grad-marca:  linear-gradient(100deg, var(--cor-primaria), var(--cor-secundaria) 55%, var(--cor-destaque));
+  --grad-loop:   linear-gradient(100deg, var(--cor-primaria), var(--cor-secundaria), var(--cor-destaque), var(--cor-primaria));
+  --grad-enviar: linear-gradient(135deg, var(--cor-primaria), var(--cor-secundaria));
 
-  /* ---- Tipografia ---- */
-  --fonte: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --fonte-mono: ui-monospace, "SF Mono", Consolas, monospace;
-  --texto-xs: .75rem;
-  --texto-sm: .875rem;
-  --texto-md: 1rem;
-  --texto-lg: 1.25rem;
-  --texto-xl: 1.75rem;
+  /* Fundo interativo */
+  --fundo-ponto:      #DADDE8;
+  --fundo-grade:      26px;
+  --holofote-raio:    260px;
+  --holofote-halo:    rgba(120, 90, 255, 0.09);
 
-  /* ---- Espaçamento (escala de 4 px) ---- */
+  /* Tipografia */
+  --fonte-titulo: "Space Grotesk", system-ui, sans-serif;
+  --fonte-corpo:  "Inter", system-ui, sans-serif;
+  --txt-xs:   12px;
+  --txt-sm:   13px;
+  --txt-md:   14px;
+  --txt-base: 16px;
+  --txt-lg:   17px;
+  --txt-hero: clamp(40px, 6vw, 72px);
+  --espaco-letra-titulo: -0.035em;
+
+  /* Espaçamento (escala de 4px) */
   --esp-1: 4px;
   --esp-2: 8px;
   --esp-3: 12px;
   --esp-4: 16px;
-  --esp-5: 24px;
-  --esp-6: 32px;
-  --esp-7: 48px;
+  --esp-5: 20px;
+  --esp-6: 24px;
+  --esp-7: 28px;
+  --esp-8: 32px;
 
-  /* ---- Formas e sombras ---- */
-  --raio-sm: 8px;
-  --raio-md: 12px;
-  --raio-lg: 18px;
-  --raio-total: 999px;
-  --sombra-sm: 0 1px 2px rgba(15, 23, 42, .05);
-  --sombra-md: 0 8px 24px -12px rgba(15, 23, 42, .15);
-  --foco: 0 0 0 3px var(--cor-primaria-clara);
+  /* Raios */
+  --raio-sm:    10px;
+  --raio-md:    14px;
+  --raio-lg:    22px;
+  --raio-pilula: 999px;
 
-  /* ---- Layout ---- */
-  --largura-conteudo: 760px;
-  --transicao: .18s ease;
+  /* Sombras */
+  --sombra-etiqueta:       0 8px 24px -12px rgba(18, 22, 43, 0.25);
+  --sombra-campo:          0 20px 50px -30px rgba(79, 91, 255, 0.6);
+  --sombra-campo-foco:     0 0 0 6px rgba(120, 90, 255, 0.10), 0 24px 60px -24px rgba(110, 77, 255, 0.6);
+  --sombra-pilula-hover:   0 12px 28px -14px rgba(110, 77, 255, 0.7);
+
+  /* Movimento */
+  --curva-suave: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-rapida:  0.2s;
+  --dur-base:    0.3s;
+  --dur-preench: 0.45s;
+  --dur-parallax: 0.9s;
+
+  /* Estado do ponteiro — atualizado pelo JS (0..1 e -0.5..0.5) */
+  --mx: 0.5;
+  --my: 0.45;
+  --dx: 0;
+  --dy: 0;
 }
 
-/* ---------- Base ---------- */
+/* --------------------------------------------------------------------------
+   2. BASE
+   -------------------------------------------------------------------------- */
 *, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
 body {
-  margin: 0;
-  font-family: var(--fonte);
-  font-size: var(--texto-md);
-  line-height: 1.6;
-  color: var(--cor-texto);
   background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: var(--fonte-corpo);
   -webkit-font-smoothing: antialiased;
 }
-::selection { background: var(--cor-primaria-clara); }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+button, input, textarea { font: inherit; }
 
-/* ---------- Botões ---------- */
-.botao {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--esp-2);
-  height: 36px; padding: 0 var(--esp-4);
-  font: 500 var(--texto-sm) var(--fonte); color: var(--cor-texto-2);
-  background: var(--cor-superficie); border: 1px solid var(--cor-borda); border-radius: var(--raio-sm);
-  cursor: pointer; transition: border-color var(--transicao), color var(--transicao), background var(--transicao);
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
-.botao:hover { border-color: var(--cor-borda-forte); color: var(--cor-texto); }
-.botao:focus-visible { outline: none; box-shadow: var(--foco); border-color: var(--cor-primaria); }
-.botao svg { width: 16px; height: 16px; }
 
-.botao-primario { background: var(--cor-primaria); border-color: var(--cor-primaria); color: #fff; }
-.botao-primario:hover { background: var(--cor-primaria-forte); border-color: var(--cor-primaria-forte); color: #fff; }
-.botao-primario:disabled { background: var(--cor-borda-forte); border-color: var(--cor-borda-forte); cursor: not-allowed; }
-
-.botao-icone { width: 40px; padding: 0; border-radius: var(--raio-total); }
-
-/* ---------- Sugestão (pílula clicável) ---------- */
-.pilula {
-  display: inline-block; padding: var(--esp-2) var(--esp-4);
-  font: 400 var(--texto-sm)/1.4 var(--fonte); color: var(--cor-texto-2); text-align: left;
-  background: var(--cor-superficie); border: 1px solid var(--cor-borda); border-radius: var(--raio-md);
-  cursor: pointer; transition: border-color var(--transicao), color var(--transicao), background var(--transicao);
+/* Texto com gradiente da marca */
+.texto-gradiente {
+  background: var(--grad-marca);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
-.pilula:hover, .pilula:focus-visible { outline: none; border-color: var(--cor-primaria); color: var(--cor-primaria-forte); background: var(--cor-primaria-clara); }
 
-/* ---------- Etiqueta de etapa (🔧) ---------- */
+/* --------------------------------------------------------------------------
+   3. FUNDO INTERATIVO  (.fundo > .fundo__grade, __holofote, __halo, __etiquetas)
+   -------------------------------------------------------------------------- */
+.fundo { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.fundo > * { position: absolute; inset: 0; }
+
+.fundo__grade {
+  background-image: radial-gradient(var(--fundo-ponto) 1.2px, transparent 1.2px);
+  background-size: var(--fundo-grade) var(--fundo-grade);
+}
+.fundo__holofote {
+  background-image: radial-gradient(var(--cor-brilho) 1.8px, transparent 1.8px);
+  background-size: var(--fundo-grade) var(--fundo-grade);
+  --pos: calc(var(--mx) * 100%) calc(var(--my) * 100%);
+  -webkit-mask-image: radial-gradient(var(--holofote-raio) circle at var(--pos), #000 0%, transparent 70%);
+          mask-image: radial-gradient(var(--holofote-raio) circle at var(--pos), #000 0%, transparent 70%);
+}
+.fundo__halo {
+  background: radial-gradient(calc(var(--holofote-raio) * 1.6) circle at calc(var(--mx) * 100%) calc(var(--my) * 100%),
+              var(--holofote-halo), transparent 65%);
+}
+
+/* Etiqueta flutuante com parallax. Use style="--x:9%; --y:22%; --prof:60; --ponto:var(--cor-primaria)" */
 .etiqueta {
-  display: inline-block; padding: 2px var(--esp-2);
-  font: 400 var(--texto-xs) var(--fonte-mono); color: var(--cor-texto-2);
-  background: var(--cor-superficie-2); border-radius: var(--raio-sm);
+  position: absolute; left: var(--x); top: var(--y);
+  transform: translate(calc(var(--dx) * var(--prof) * 1px), calc(var(--dy) * var(--prof) * 1px));
 }
-.etiqueta.ok { color: var(--cor-sucesso); background: var(--cor-sucesso-clara); }
-.etiqueta.alerta { color: var(--cor-alerta); background: var(--cor-alerta-clara); }
+.etiqueta__corpo {
+  display: flex; align-items: center; gap: var(--esp-2);
+  padding: var(--esp-2) 14px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-superficie-vidro);
+  border: 1px solid var(--cor-borda);
+  box-shadow: var(--sombra-etiqueta);
+  font-size: var(--txt-sm);
+  color: var(--cor-texto-etiqueta);
+  animation: flutuar 6s ease-in-out infinite;
+  animation-delay: var(--atraso, 0s);
+}
+.etiqueta__corpo::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--ponto, var(--cor-primaria));
+}
+@keyframes flutuar { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
 
-/* ---------- Avisos ---------- */
-.aviso { padding: var(--esp-2) var(--esp-3); font-size: var(--texto-sm); border-radius: var(--raio-sm);
-  color: var(--cor-alerta); background: var(--cor-alerta-clara); }
-.aviso.erro { color: var(--cor-erro); background: var(--cor-erro-clara); }
+/* Elemento que acompanha o mouse levemente (ex.: título) */
+.parallax-suave {
+  transform: translate(calc(var(--dx) * -16px), calc(var(--dy) * -10px));
+}
 
-/* ---------- Acessibilidade: menos movimento ---------- */
+/* --------------------------------------------------------------------------
+   4. BOTÕES
+   -------------------------------------------------------------------------- */
+/* Botão secundário (ex.: "+ Nova conversa") */
+.botao-fantasma {
+  cursor: pointer;
+  color: var(--cor-texto);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  padding: 10px 18px;
+  min-height: 44px;
+  transition: border-color var(--dur-rapida), box-shadow var(--dur-rapida);
+}
+.botao-fantasma:hover { border-color: var(--cor-borda-hover); box-shadow: 0 4px 14px -6px rgba(79, 91, 255, .4); }
+
+/* Pílula de sugestão — o gradiente "enche" da esquerda no hover */
+.pilula {
+  cursor: pointer;
+  color: #2A3050;
+  font-size: var(--txt-md);
+  padding: var(--esp-3) 18px;
+  min-height: 44px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  background-color: var(--cor-superficie);
+  background-image: var(--grad-marca);
+  background-size: 0% 100%;
+  background-repeat: no-repeat;
+  transition: background-size var(--dur-preench) var(--curva-suave),
+              border-color var(--dur-base), color var(--dur-base),
+              transform var(--dur-base), box-shadow var(--dur-base);
+}
+.pilula:hover, .pilula:focus-visible {
+  background-size: 100% 100%;
+  border-color: transparent;
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: var(--sombra-pilula-hover);
+}
+
+/* Botão circular de enviar */
+.botao-enviar {
+  cursor: pointer; border: 0; flex-shrink: 0;
+  width: 46px; height: 46px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--grad-enviar);
+  transition: transform var(--dur-rapida) ease, filter var(--dur-rapida), opacity var(--dur-rapida);
+}
+.botao-enviar:hover { transform: rotate(-12deg) scale(1.06); filter: brightness(1.1); }
+.botao-enviar:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+/* Foco visível consistente */
+:where(button, input, textarea):focus-visible { outline: 2px solid var(--cor-primaria); outline-offset: 2px; }
+.campo__entrada:focus-visible { outline: none; }
+
+/* --------------------------------------------------------------------------
+   5. CAMPO DE PERGUNTA (borda em gradiente animada)
+   -------------------------------------------------------------------------- */
+.campo {
+  padding: 1.5px;
+  border-radius: var(--raio-lg);
+  background: var(--grad-loop);
+  background-size: 200% 100%;
+  animation: fluxo 6s linear infinite;
+  box-shadow: var(--sombra-campo);
+  transition: box-shadow var(--dur-base);
+}
+.campo:hover, .campo:focus-within { box-shadow: var(--sombra-campo-foco); }
+.campo__interno {
+  display: flex; align-items: flex-end; gap: 10px;
+  padding: var(--esp-2) var(--esp-2) var(--esp-2) 22px;
+  border-radius: 21px;
+  background: var(--cor-superficie);
+}
+.campo__entrada {
+  flex: 1; min-width: 0; resize: none;
+  max-height: 160px;
+  background: transparent; border: 0;
+  color: var(--cor-texto);
+  font-size: var(--txt-base); line-height: 1.5;
+  padding: 11px 0;
+}
+.campo__entrada::placeholder { color: var(--cor-placeholder); }
+@keyframes fluxo { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
+
+/* --------------------------------------------------------------------------
+   6. STATUS (ponto da /saude)
+   -------------------------------------------------------------------------- */
+.status { display: inline-flex; align-items: center; gap: var(--esp-2); font-size: var(--txt-sm); color: var(--cor-texto-suave); }
+.status::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--cor-placeholder);
+}
+.status[data-estado="ok"]::before   { background: var(--cor-sucesso); box-shadow: 0 0 10px var(--cor-sucesso); }
+.status[data-estado="erro"]::before { background: var(--cor-erro); }
+
+/* --------------------------------------------------------------------------
+   7. MENSAGENS DO CHAT
+   -------------------------------------------------------------------------- */
+.mensagem { display: flex; animation: entrar var(--dur-base) var(--curva-suave); }
+.mensagem--usuario { justify-content: flex-end; }
+.mensagem__balao {
+  max-width: min(680px, 88%);
+  padding: 14px 18px;
+  border-radius: 18px;
+  font-size: 15px; line-height: 1.6;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.mensagem--usuario .mensagem__balao {
+  color: #fff;
+  background: var(--grad-enviar);
+  border-bottom-right-radius: 6px;
+}
+.mensagem--assistente .mensagem__balao {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  box-shadow: var(--sombra-etiqueta);
+  border-bottom-left-radius: 6px;
+}
+.mensagem--erro .mensagem__balao { border-color: #F5C2C2; color: #9B1C1C; }
+@keyframes entrar { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Indicador "digitando" */
+.digitando { display: inline-flex; gap: 5px; padding: 4px 0; }
+.digitando span {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--grad-enviar);
+  animation: pulo 1s ease-in-out infinite;
+}
+.digitando span:nth-child(2) { animation-delay: .15s; }
+.digitando span:nth-child(3) { animation-delay: .3s; }
+@keyframes pulo { 0%, 100% { opacity: .3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-4px); } }
+
+/* --------------------------------------------------------------------------
+   8. ACESSIBILIDADE — menos movimento
+   -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .etiqueta, .parallax-suave { transform: none !important; }
 }
+
+/* --------------------------------------------------------------------------
+   9. COMPONENTES DO PROJETO (adaptação: não existem no design original)
+   Exigidos pelo trabalho: as etapas com 🔧 em cada resposta e a comparação
+   com × sem RAG na demonstração. Usam só os tokens acima.
+   -------------------------------------------------------------------------- */
+
+/* Linha "🔧 etapas:" embaixo de cada resposta do assistente */
+.etapas {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-1);
+  margin-top: var(--esp-3); padding-top: var(--esp-3);
+  border-top: 1px solid var(--cor-borda);
+  font-size: var(--txt-xs); color: var(--cor-texto-discreto);
+}
+.etapas__item {
+  padding: 2px var(--esp-2);
+  border-radius: var(--raio-pilula);
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-fundo);
+  color: var(--cor-texto-etiqueta);
+  overflow-wrap: anywhere;
+}
+.etapas__item--ok     { border-color: var(--cor-sucesso); color: #0B7A59; }
+.etapas__item--alerta { border-color: var(--cor-destaque); color: #B4472C; }
+
+/* Botão "↔ Comparar: responder sem RAG" (variante pequena do .botao-fantasma) */
+.botao-comparar {
+  margin-top: var(--esp-3);
+  min-height: 36px; padding: 6px 14px;
+  font-size: var(--txt-sm);
+  border-style: dashed;
+  color: var(--cor-texto-suave);
+}
+.botao-comparar:disabled { opacity: .6; cursor: wait; }
+
+/* Balão da resposta sem RAG: borda tracejada na cor de destaque = "não conferido" */
+.mensagem--sem-rag .mensagem__balao {
+  background: var(--cor-superficie);
+  border: 1px dashed var(--cor-destaque);
+  border-bottom-left-radius: 6px;
+}
+.mensagem__rotulo {
+  display: block; margin-bottom: var(--esp-2);
+  font-size: var(--txt-xs); font-weight: 600; color: #B4472C;
+}
+
+/* Aviso de servidor "acordando" (plano gratuito do Render) */
+.aviso--espera { color: #B4472C; }
