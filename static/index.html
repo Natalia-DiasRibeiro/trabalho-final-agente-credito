@@ -121,6 +121,13 @@
   .chip.alerta { color: var(--ambar); background: var(--ambar-claro); border-color: #ecd5b3; }
   .chip.dado { color: var(--tinta); border-color: var(--linha-2); }
   .rastro .ferramenta { font: 500 .68rem var(--mono); color: var(--tinta-2); align-self: center; margin-right: 2px; }
+  .comparar { margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font: 500 .74rem var(--mono); color: var(--ambar);
+    background: none; border: 1px dashed #d9b98a; border-radius: 6px; padding: 5px 10px; transition: background .2s, border-color .2s; }
+  .comparar:hover { background: var(--ambar-claro); border-color: var(--ambar); }
+  .comparar:disabled { opacity: .5; cursor: wait; }
+  .msg.semrag .cartao { background: repeating-linear-gradient(135deg, #fffaf2 0 10px, #fdf4e6 10px 20px); border: 1px dashed #d9b98a; }
+  .msg.semrag .meta .quem { color: var(--ambar); }
+  .msg.semrag .aviso-semrag { font: 500 .72rem var(--mono); color: var(--ambar); margin-bottom: 8px; }
 
   .msg.erro .cartao { background: #fbefec; border-color: #ecc9c1; }
   .msg.erro .corpo { color: var(--vermelho); }
@@ -401,11 +408,34 @@
     })();
   }
 
-  function mostrar(texto, classe, etapas) {
+  function mostrar(texto, classe, etapas, pergunta) {
     const quem = classe === "user" ? "Você" : classe === "erro" ? "Aviso" : "Assistente";
     const { corpo } = criarMsg(classe, quem);
-    if (classe === "model") digitar(corpo, texto, () => mostrarRastro(corpo, etapas));
+    if (classe === "model") digitar(corpo, texto, () => { mostrarRastro(corpo, etapas); if (pergunta) botaoComparar(corpo, pergunta); });
     else { preencher(corpo, texto); rolar(); }
+  }
+
+  /* Demonstração: a MESMA pergunta respondida pelo Gemini puro (sem RAG, sem modelo, sem verificação).
+     Fica num cartão separado e NÃO entra no histórico da conversa. */
+  function botaoComparar(corpo, pergunta) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "comparar"; b.textContent = "↔ Comparar: responder sem RAG";
+    b.title = "Mostra a resposta do Gemini puro, sem a base de conhecimento, sem o modelo e sem a verificação";
+    b.addEventListener("click", async () => {
+      b.disabled = true; b.textContent = "Perguntando ao Gemini sem RAG…";
+      try {
+        const r = await fetch("/api/sem_rag", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mensagem: pergunta }) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.erro || "Erro no servidor");
+        const m = criarMsg("model semrag", "Sem RAG · só para comparação");
+        const aviso = document.createElement("div"); aviso.className = "aviso-semrag";
+        aviso.textContent = "Gemini puro: não consultou a base, o dataset nem o modelo, e os números não foram conferidos.";
+        m.corpo.parentElement.insertBefore(aviso, m.corpo);
+        preencher(m.corpo, d.resposta); mostrarRastro(m.corpo, d.etapas); rolar();
+        b.remove();
+      } catch (e) { b.disabled = false; b.textContent = "↔ Tentar de novo sem RAG (" + e.message + ")"; }
+    });
+    corpo.parentElement.appendChild(b);
   }
 
   /* Enquanto espera: barra de 5 partes que acompanha as etapas do pipeline. */
@@ -522,7 +552,7 @@
       const dados = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(dados.erro || "Erro no servidor");
       parar();
-      mostrar(dados.resposta, "model", dados.etapas);
+      mostrar(dados.resposta, "model", dados.etapas, texto);
       historico.push({ papel: "user", texto }, { papel: "model", texto: dados.resposta });
       ok = true;
     } catch (e) {

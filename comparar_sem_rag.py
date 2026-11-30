@@ -12,8 +12,6 @@ import time
 from dotenv import load_dotenv
 
 load_dotenv()
-from google.genai import types  # noqa: E402
-
 import agente  # noqa: E402
 
 PERGUNTAS = [
@@ -27,7 +25,7 @@ PERGUNTAS = [
 
 saida = ["# Comparação com × sem RAG (gerado por comparar_sem_rag.py)", ""]
 for p in PERGUNTAS:
-    puro = agente._gemini(agente.INSTRUCOES, [types.Content(role="user", parts=[types.Part(text=p)])])
+    puro = agente.responder_sem_rag(p)
     completo = agente.responder(p, [])
     bloco = ["=" * 80, f"PERGUNTA: {p}", "", "[SEM RAG]", puro, "",
              "[AGENTE COMPLETO]  etapas: " + " · ".join(completo["etapas"]), completo["resposta"], ""]

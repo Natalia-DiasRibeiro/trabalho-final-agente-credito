@@ -90,5 +90,31 @@ def chat():
     return jsonify(resposta=resultado["resposta"], etapas=resultado["etapas"])
 
 
+@app.post("/api/sem_rag")
+def sem_rag():
+    """Só para a demonstração com × sem RAG: a MESMA pergunta respondida pelo Gemini "puro",
+    com a persona, mas sem base de conhecimento, sem modelo e sem verificação (como em comparar_sem_rag.py).
+    Não guarda histórico e conta no mesmo limite de mensagens do chat."""
+    xff = request.headers.get("X-Forwarded-For", "")
+    ip = xff.split(",")[-1].strip() if xff else (request.remote_addr or "?")
+    if _excedeu("__global__", LIMITE_GLOBAL) or _excedeu(ip, LIMITE_POR_IP):
+        return jsonify(erro="Limite de mensagens atingido. Aguarde alguns minutos."), 429
+    dados = request.get_json(silent=True)
+    mensagem = str(dados.get("mensagem", "")).strip()[:MAX_CARACTERES] if isinstance(dados, dict) else ""
+    if not mensagem:
+        return jsonify(erro="Mensagem vazia."), 400
+    try:
+        resposta = agente.responder_sem_rag(mensagem)
+    except errors.APIError as e:
+        app.logger.warning("Erro do Gemini (sem RAG): %s", e)
+        return jsonify(erro=f"Gemini indisponível no momento ({getattr(e, 'code', '?')})."), 503
+    except Exception:
+        app.logger.exception("Falha no modo sem RAG")
+        return jsonify(erro="Erro interno. Veja o log do servidor."), 500
+    etapas = ["sem RAG: Gemini puro (sem busca, sem modelo, sem verificação)"]
+    app.logger.info("SEM RAG pergunta=%r", mensagem[:80])
+    return jsonify(resposta=resposta, etapas=etapas)
+
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)

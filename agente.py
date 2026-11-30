@@ -174,6 +174,14 @@ def verificar(resposta: str, contexto: dict, textos_confiaveis: list[str]) -> li
     return suspeitos
 
 
+# ---------------------------------------------------------------- comparação sem RAG (demonstração)
+def responder_sem_rag(mensagem: str) -> str:
+    """Gemini "puro": só a persona e a pergunta, sem RAG, sem modelo e sem verificação.
+    Usado pelo botão "Comparar sem RAG" da página e por comparar_sem_rag.py."""
+    resposta = _gemini(INSTRUCOES, [types.Content(role="user", parts=[types.Part(text=mensagem)])])
+    return resposta or "(o Gemini não respondeu)"
+
+
 # ---------------------------------------------------------------- pipeline completo
 def responder(mensagem: str, historico: list[dict]) -> dict:
     inicio = time.monotonic()
