@@ -120,6 +120,7 @@
   .chip.ok { color: var(--verde); background: var(--verde-claro); border-color: #c9ddd1; }
   .chip.alerta { color: var(--ambar); background: var(--ambar-claro); border-color: #ecd5b3; }
   .chip.dado { color: var(--tinta); border-color: var(--linha-2); }
+  .rastro .ferramenta { font: 500 .68rem var(--mono); color: var(--tinta-2); align-self: center; margin-right: 2px; }
 
   .msg.erro .cartao { background: #fbefec; border-color: #ecc9c1; }
   .msg.erro .corpo { color: var(--vermelho); }
@@ -377,6 +378,8 @@
   function mostrarRastro(corpo, etapas) {
     if (!etapas || !etapas.length) return;
     const r = document.createElement("div"); r.className = "rastro";
+    r.setAttribute("aria-label", "Etapas usadas: " + etapas.join(" · "));
+    const f = document.createElement("span"); f.className = "ferramenta"; f.textContent = "🔧 etapas:"; r.appendChild(f);
     etapas.forEach((t, i) => {
       const c = document.createElement("span"); c.className = "chip " + classeChip(t);
       c.style.animationDelay = (i * 70) + "ms"; c.textContent = t; r.appendChild(c);
