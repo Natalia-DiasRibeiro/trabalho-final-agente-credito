@@ -81,7 +81,9 @@ Pipeline do scikit-learn (`StandardScaler` nas numéricas + `OneHotEncoder` na e
 5. **Prompts reescritos para classificação:** probabilidade, métricas reais (recall baixo), comparação com casos reais, honestidade sobre os limites e regras de conversão da entrada em linguagem natural (ex.: "pagou só o mínimo" = 0, "atrasou 2 meses" = 2, "uns 50 mil" = 50000).
 6. **Testes automáticos próprios** (`testes_automaticos.py`, 41 verificações): validação, ponte, estatísticas, verificação de números, busca do RAG e o pipeline completo com um Gemini simulado, cobrindo as 12 categorias da bateria. Eles testam a lógica do código, não a qualidade dos prompts.
 7. **Registro de testes e comparação com × sem RAG** automatizados contra o Gemini real (`registrar_testes.py`, `comparar_sem_rag.py`).
-8. **Página:** exemplos de perguntas clicáveis e aviso de "acordando o servidor" quando a resposta demora (plano gratuito do Render).
+8. **Página redesenhada:** tema claro e responsivo (celular e computador), faixa das 5 etapas que acompanha a resposta, etapas de cada resposta marcadas com 🔧, sugestões de perguntas por tema, status do servidor e aviso de "acordando o servidor" (plano gratuito do Render).
+9. **Comparação com × sem RAG na própria página:** depois de cada resposta, o botão "Comparar: responder sem RAG" pergunta a mesma coisa ao Gemini puro (rota `/api/sem_rag`, sem base, sem modelo e sem verificação) e mostra o resultado num cartão separado, que não entra no histórico. Serve para a demonstração; `comparar_sem_rag.py` usa a mesma função (`agente.responder_sem_rag`).
+10. **Gabarito automático** (`gerar_gabarito.py`): calcula, sem chamar o Gemini, o que o nosso código produz para uma pergunta de cada categoria da bateria (estatísticas com pandas, previsão, casos semelhantes, validação) e grava `gabarito.md`, para conferir as respostas do app. Foi assim que vimos que, no MLP, pagar mais aumenta o risco (61,6% com pagamento 0 e 64,9% com 20000): vem do modelo, não da atualização da entrada.
 
 ## Segurança
 
