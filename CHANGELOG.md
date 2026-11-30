@@ -2,6 +2,15 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.3.0] - 2026-11-30
+
+### Alterado
+- Interface no design system "Fusão": tema claro com a marca em gradiente (azul, roxo e coral), fontes Space Grotesk e Inter, fundo interativo com holofote que segue o mouse e etiquetas flutuantes com os atributos do modelo, tela inicial com título e sugestões em pílulas, campo com borda em gradiente animada e balões de conversa (#10).
+- `DESIGN.md` e item 8 do README descrevem o design novo (#10).
+
+### Adicionado
+- Componentes do projeto no design novo: linha "🔧 etapas:", botão "↔ Comparar: responder sem RAG" e balão tracejado da resposta sem RAG (#10).
+
 ## [1.2.0] - 2026-11-30
 
 ### Adicionado
