@@ -7,3 +7,6 @@ venv/
 
 # material de apoio (instruções e patch), não faz parte do código
 03_codigo_para_o_victor/
+
+# design de referência (copiado para static/), não faz parte do código
+design-fusao/
