@@ -175,10 +175,18 @@ def verificar(resposta: str, contexto: dict, textos_confiaveis: list[str]) -> li
 
 
 # ---------------------------------------------------------------- comparação sem RAG (demonstração)
+# NÃO usa prompts/responder.md: aquele prompt manda usar "somente o CONTEXTO", e sem RAG não existe CONTEXTO
+# (o Gemini só diria "não tenho essa informação"). Aqui ele tem o mesmo papel, mas responde com o que "sabe".
+PERSONA_SEM_RAG = (
+    "Você é o Assistente de Risco de Crédito. Responda perguntas sobre o dataset Default of Credit Card Clients "
+    "(clientes de cartão de crédito de Taiwan, 2005) e sobre o risco de inadimplência de clientes. "
+    "Responda em português do Brasil, em texto simples (sem Markdown), de forma curta e clara.")
+
+
 def responder_sem_rag(mensagem: str) -> str:
     """Gemini "puro": só a persona e a pergunta, sem RAG, sem modelo e sem verificação.
     Usado pelo botão "Comparar sem RAG" da página e por comparar_sem_rag.py."""
-    resposta = _gemini(INSTRUCOES, [types.Content(role="user", parts=[types.Part(text=mensagem)])])
+    resposta = _gemini(PERSONA_SEM_RAG, [types.Content(role="user", parts=[types.Part(text=mensagem)])])
     return resposta or "(o Gemini não respondeu)"
 
 
