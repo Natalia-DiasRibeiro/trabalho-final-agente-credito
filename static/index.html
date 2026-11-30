@@ -1,277 +1,413 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#f7f9fb">
-<meta name="description" content="Assistente que analisa o risco de inadimplência de clientes de cartão de crédito com RAG e um modelo de Machine Learning.">
-<title>Assistente de Risco de Crédito</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%233b82c4'/><path d='M8 20l5-5 4 3 7-7' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
-<link rel="stylesheet" href="/static/design-system.css">
-<style>
-  /* Layout da página. Cores, fontes e componentes vêm do design-system.css. */
-  html, body { height: 100%; }
-  body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Assistente que analisa o risco de inadimplência de clientes de cartão de crédito com RAG e um modelo de Machine Learning.">
+  <title>Assistente de Risco de Crédito</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none'><circle cx='16' cy='16' r='13' stroke='%234F5BFF' stroke-width='2'/><ellipse cx='16' cy='16' rx='13' ry='5' stroke='%23B04CFF' stroke-width='2' transform='rotate(-25 16 16)'/><circle cx='16' cy='16' r='3.5' fill='%23FF7A59'/></svg>">
+  <link rel="stylesheet" href="/static/design-system.css">
 
-  /* ---------- Cabeçalho ---------- */
-  header {
-    display: flex; align-items: center; gap: var(--esp-3);
-    padding: calc(var(--esp-3) + env(safe-area-inset-top)) max(var(--esp-4), env(safe-area-inset-right)) var(--esp-3) max(var(--esp-4), env(safe-area-inset-left));
-    background: var(--cor-superficie); border-bottom: 1px solid var(--cor-borda);
-  }
-  .marca { flex: none; width: 32px; height: 32px; border-radius: var(--raio-sm); background: var(--cor-primaria-clara); display: grid; place-items: center; }
-  .marca svg { width: 18px; height: 18px; }
-  header h1 { flex: 1; margin: 0; font-size: var(--texto-md); font-weight: 600; }
-  .status { width: 8px; height: 8px; border-radius: 50%; background: var(--cor-borda-forte); }
-  .status.on { background: var(--cor-sucesso); }
-  .status.off { background: var(--cor-erro); }
+  <!-- Layout da página (os componentes vêm do design-system.css) -->
+  <style>
+    .app {
+      position: relative;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
 
-  /* ---------- Conversa ---------- */
-  main { flex: 1; overflow-y: auto; padding: var(--esp-6) max(var(--esp-4), env(safe-area-inset-right)) var(--esp-4) max(var(--esp-4), env(safe-area-inset-left)); }
-  .trilho { max-width: var(--largura-conteudo); margin: 0 auto; display: flex; flex-direction: column; gap: var(--esp-5); }
+    /* ---------- Cabeçalho ---------- */
+    .topo {
+      position: relative; z-index: 2;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: var(--esp-4); flex-wrap: wrap;
+      padding: var(--esp-5) var(--esp-8);
+    }
+    .marca { display: flex; align-items: center; gap: var(--esp-3); }
+    .marca__nome { font-family: var(--fonte-titulo); font-weight: 600; font-size: var(--txt-base); }
+    .topo__acoes { display: flex; align-items: center; gap: var(--esp-4); }
 
-  .msg { animation: surgir .25s ease both; }
-  @keyframes surgir { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  .corpo { white-space: pre-wrap; overflow-wrap: anywhere; }
+    /* ---------- Tela inicial ---------- */
+    .inicio {
+      position: relative; z-index: 1; flex: 1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: var(--esp-6); padding: var(--esp-6); text-align: center;
+    }
+    .inicio__titulo {
+      margin: 0; max-width: 820px;
+      font-family: var(--fonte-titulo); font-weight: 600;
+      font-size: var(--txt-hero); line-height: 1.04;
+      letter-spacing: var(--espaco-letra-titulo);
+    }
+    .inicio__texto {
+      margin: 0; max-width: 540px;
+      font-size: var(--txt-lg); line-height: 1.6; color: var(--cor-texto-suave);
+    }
 
-  .msg.user { align-self: flex-end; max-width: min(80%, 560px); }
-  .msg.user .corpo { padding: var(--esp-3) var(--esp-4); background: var(--cor-primaria-clara); color: var(--cor-texto); border-radius: var(--raio-lg) var(--raio-lg) var(--esp-1) var(--raio-lg); }
+    /* ---------- Conversa ---------- */
+    .conversa {
+      position: relative; z-index: 1; flex: 1;
+      display: none; flex-direction: column; gap: var(--esp-4);
+      width: 100%; max-width: 860px; margin: 0 auto;
+      padding: var(--esp-6) var(--esp-6) var(--esp-4);
+      overflow-y: auto;
+    }
 
-  .msg.model .corpo { color: var(--cor-texto); }
-  .etapas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-1); margin-top: var(--esp-3); font-size: var(--texto-xs); color: var(--cor-texto-2); }
+    /* ---------- Rodapé com sugestões + campo ---------- */
+    .rodape {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column; align-items: center; gap: 18px;
+      padding: 0 var(--esp-6) var(--esp-7);
+    }
+    .sugestoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 980px; }
+    .rodape .campo { width: 100%; max-width: 820px; }
+    .aviso { margin: 0; font-size: var(--txt-xs); color: var(--cor-texto-discreto); text-align: center; }
 
-  /* Demonstração com × sem RAG */
-  .comparar { margin-top: var(--esp-3); height: 30px; padding: 0 var(--esp-3); font-size: var(--texto-xs); border-style: dashed; color: var(--cor-alerta); }
-  .comparar:hover { border-color: var(--cor-alerta); color: var(--cor-alerta); background: var(--cor-alerta-clara); }
-  .comparar:disabled { opacity: .6; cursor: wait; }
-  .msg.semrag { padding: var(--esp-3) var(--esp-4); background: var(--cor-alerta-clara); border: 1px dashed var(--cor-alerta); border-radius: var(--raio-md); }
-  .msg.semrag .rotulo-semrag { margin-bottom: var(--esp-2); font-size: var(--texto-xs); font-weight: 600; color: var(--cor-alerta); }
+    /* ---------- Modo conversa: some o hero e as sugestões ---------- */
+    .app[data-modo="conversa"] .inicio,
+    .app[data-modo="conversa"] .sugestoes { display: none; }
+    .app[data-modo="conversa"] .conversa { display: flex; }
+    .app[data-modo="conversa"] { height: 100vh; height: 100dvh; }
+    .app[data-modo="conversa"] .fundo__etiquetas { opacity: .35; transition: opacity .6s; }
 
-  .pensando { display: flex; align-items: center; gap: var(--esp-2); font-size: var(--texto-sm); color: var(--cor-texto-suave); }
-  .pontos { display: inline-flex; gap: 4px; }
-  .pontos i { width: 6px; height: 6px; border-radius: 50%; background: var(--cor-primaria); opacity: .3; animation: piscar 1.2s infinite; }
-  .pontos i:nth-child(2) { animation-delay: .2s; }
-  .pontos i:nth-child(3) { animation-delay: .4s; }
-  @keyframes piscar { 40% { opacity: 1; } }
-
-  /* ---------- Tela inicial ---------- */
-  .inicio { padding-top: 8vh; text-align: center; }
-  .inicio h2 { margin: 0 0 var(--esp-2); font-size: var(--texto-xl); font-weight: 600; letter-spacing: -.01em; }
-  .inicio p { margin: 0 auto var(--esp-6); max-width: 46ch; color: var(--cor-texto-2); }
-  .sugestoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-2); text-align: left; }
-
-  /* ---------- Rodapé / entrada ---------- */
-  footer { padding: var(--esp-2) max(var(--esp-4), env(safe-area-inset-right)) calc(var(--esp-3) + env(safe-area-inset-bottom)) max(var(--esp-4), env(safe-area-inset-left)); }
-  #espera { max-width: var(--largura-conteudo); margin: 0 auto var(--esp-2); }
-  form {
-    max-width: var(--largura-conteudo); margin: 0 auto; display: flex; align-items: flex-end; gap: var(--esp-2);
-    padding: var(--esp-2) var(--esp-2) var(--esp-2) var(--esp-4);
-    background: var(--cor-superficie); border: 1px solid var(--cor-borda); border-radius: var(--raio-lg); box-shadow: var(--sombra-md);
-    transition: border-color var(--transicao), box-shadow var(--transicao);
-  }
-  form:focus-within { border-color: var(--cor-primaria); box-shadow: var(--foco), var(--sombra-md); }
-  textarea { flex: 1; resize: none; border: 0; outline: 0; background: transparent; color: var(--cor-texto); font: 400 16px/1.5 var(--fonte); padding: var(--esp-2) 0; max-height: 160px; }
-  textarea::placeholder { color: var(--cor-texto-suave); }
-  .rodape { max-width: var(--largura-conteudo); margin: var(--esp-2) auto 0; text-align: center; font-size: var(--texto-xs); color: var(--cor-texto-suave); }
-
-  @media (max-width: 640px) {
-    .sugestoes { grid-template-columns: 1fr; }
-    .inicio { padding-top: 2vh; }
-    .msg.user { max-width: 90%; }
-    .botao-texto { display: none; }
-  }
-</style>
+    /* ---------- Telas pequenas ---------- */
+    @media (max-width: 720px) {
+      .topo { padding: var(--esp-4); }
+      .fundo__etiquetas { display: none; }
+      .status__texto { display: none; }
+    }
+  </style>
 </head>
 <body>
+  <div class="app" id="app" data-modo="inicio">
 
-<header>
-  <div class="marca" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 16l5-5 4 3 7-7" stroke="#3b82c4" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  <h1>Assistente de Risco de Crédito</h1>
-  <span class="status" id="status" title="Verificando o servidor…" role="img" aria-label="Estado do servidor"></span>
-  <button class="botao" id="nova" type="button" aria-label="Nova conversa">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="botao-texto">Nova conversa</span>
-  </button>
-</header>
+    <!-- Fundo interativo -->
+    <div class="fundo" aria-hidden="true">
+      <div class="fundo__grade"></div>
+      <div class="fundo__holofote"></div>
+      <div class="fundo__halo"></div>
+      <div class="fundo__etiquetas">
+        <div class="etiqueta" style="--x:9%;  --y:22%; --prof:60">
+          <div class="etiqueta__corpo" style="--ponto:var(--cor-primaria)">idade</div></div>
+        <div class="etiqueta" style="--x:80%; --y:18%; --prof:-80">
+          <div class="etiqueta__corpo" style="--ponto:var(--cor-secundaria); --atraso:-1.1s">escolaridade</div></div>
+        <div class="etiqueta" style="--x:4%;  --y:52%; --prof:-50">
+          <div class="etiqueta__corpo" style="--ponto:var(--cor-destaque); --atraso:-2.2s">limite de crédito</div></div>
+        <div class="etiqueta" style="--x:84%; --y:48%; --prof:90">
+          <div class="etiqueta__corpo" style="--ponto:var(--cor-primaria); --atraso:-3.3s">atraso · setembro</div></div>
+        <div class="etiqueta" style="--x:12%; --y:69%; --prof:40">
+          <div class="etiqueta__corpo" style="--ponto:var(--cor-secundaria); --atraso:-4.4s">fatura · setembro</div></div>
+        <div class="etiqueta" style="--x:79%; --y:67%; --prof:-70">
+          <div class="etiqueta__corpo" style="--ponto:var(--cor-destaque); --atraso:-5.5s">pagamento · julho</div></div>
+      </div>
+    </div>
 
-<main id="mensagens"><div class="trilho" id="trilho" aria-live="polite"></div></main>
+    <!-- Cabeçalho -->
+    <header class="topo">
+      <div class="marca">
+        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="13" stroke="var(--cor-primaria)" stroke-width="1.6"/>
+          <ellipse cx="16" cy="16" rx="13" ry="5" stroke="var(--cor-secundaria)" stroke-width="1.6" transform="rotate(-25 16 16)"/>
+          <circle cx="16" cy="16" r="3" fill="var(--cor-destaque)"/>
+        </svg>
+        <span class="marca__nome">Assistente de Risco de Crédito</span>
+      </div>
+      <div class="topo__acoes">
+        <span class="status" id="status" data-estado="carregando" role="status">
+          <span class="status__texto" id="status-texto">Verificando…</span>
+        </span>
+        <button class="botao-fantasma" id="nova-conversa" type="button">+ Nova conversa</button>
+      </div>
+    </header>
 
-<footer>
-  <div id="espera" class="aviso" role="status" hidden>Acordando o servidor… a primeira resposta pode levar cerca de 1 minuto.</div>
-  <form id="form">
-    <label for="entrada" class="sr">Sua pergunta</label>
-    <textarea id="entrada" rows="1" maxlength="1000" autocomplete="off" placeholder="Pergunte sobre os dados ou descreva um cliente…" required></textarea>
-    <button id="enviar" class="botao botao-primario botao-icone" type="submit" aria-label="Enviar">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
-    </button>
-  </form>
-  <div class="rodape">Estimativa estatística com dados de Taiwan (2005), não uma decisão de crédito.</div>
-</footer>
+    <!-- Tela inicial -->
+    <main class="inicio">
+      <h1 class="inicio__titulo parallax-suave">
+        Risco de crédito,<br><span class="texto-gradiente">em uma conversa.</span>
+      </h1>
+      <p class="inicio__texto">
+        O assistente responde apenas com a base de clientes. Escolha um ponto de partida ou escreva sua pergunta.
+      </p>
+    </main>
 
-<script>
-  const historico = [];                                   // [{papel: "user"|"model", texto}]
-  const caixa = document.getElementById("mensagens");
-  const trilho = document.getElementById("trilho");
-  const form = document.getElementById("form");
-  const entrada = document.getElementById("entrada");
-  const botao = document.getElementById("enviar");
-  const espera = document.getElementById("espera");
+    <!-- Conversa -->
+    <section class="conversa" id="conversa" aria-live="polite" aria-label="Conversa"></section>
 
-  const SUGESTOES = [
-    "Qual a proporção de inadimplentes por escolaridade?",
-    "Qual a taxa de inadimplência de quem atrasou 2 ou mais meses em setembro?",
-    "Qual o risco de um cliente de 35 anos, pós-graduação, limite 50000, atraso de 2 meses em setembro, 1 em agosto, pagou tudo em julho, fatura de setembro 30000 e pagou 0?",
-    "Esse modelo é confiável?"
-  ];
+    <!-- Rodapé -->
+    <footer class="rodape">
+      <div class="sugestoes">
+        <button class="pilula" type="button"
+          data-pergunta="Qual a proporção de inadimplentes por escolaridade?">Inadimplência por escolaridade</button>
+        <button class="pilula" type="button"
+          data-pergunta="Qual a taxa de inadimplência de quem atrasou 2 ou mais meses em setembro?">Quem atrasou 2+ meses em setembro</button>
+        <button class="pilula" type="button"
+          data-pergunta="Qual o risco de um cliente de 35 anos, pós-graduação, limite 50000, atraso de 2 meses em setembro, 1 em agosto, pagou tudo em julho, fatura de setembro 30000 e pagou 0?">Simular um cliente</button>
+        <button class="pilula" type="button"
+          data-pergunta="Esse modelo é confiável?">Esse modelo é confiável?</button>
+      </div>
 
-  function rolar() { caixa.scrollTop = caixa.scrollHeight; }
+      <p class="aviso aviso--espera" id="espera" role="status" hidden>Acordando o servidor… a primeira resposta pode levar cerca de 1 minuto.</p>
 
-  /* Cria uma mensagem. O texto do servidor entra SEMPRE por textContent (nunca innerHTML): evita injeção de HTML. */
-  function criarMsg(classe, texto) {
-    const msg = document.createElement("div");
-    msg.className = "msg " + classe;
-    const corpo = document.createElement("div");
-    corpo.className = classe === "erro" ? "corpo aviso erro" : "corpo";
-    corpo.textContent = texto || "";
-    msg.appendChild(corpo);
-    trilho.appendChild(msg);
-    rolar();
-    return msg;
-  }
+      <form class="campo" id="formulario" autocomplete="off">
+        <div class="campo__interno">
+          <label for="pergunta" class="sr-only">Sua pergunta</label>
+          <textarea id="pergunta" class="campo__entrada" rows="1" maxlength="1000"
+            placeholder="Pergunte sobre os dados ou descreva um cliente…"></textarea>
+          <button class="botao-enviar" id="enviar" type="submit" aria-label="Enviar pergunta" disabled>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff"
+              stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
+            </svg>
+          </button>
+        </div>
+      </form>
 
-  /* 🔧 etapas: mostra por qual caminho do pipeline a resposta passou (exigido na bateria de testes). */
-  function mostrarEtapas(msg, etapas) {
-    if (!etapas || !etapas.length) return;
-    const linha = document.createElement("div");
-    linha.className = "etapas";
-    linha.appendChild(document.createTextNode("🔧 etapas:"));
-    etapas.forEach(t => {
-      const e = document.createElement("span");
-      const baixo = t.toLowerCase();
-      e.className = "etiqueta" + (baixo.includes("erro") || baixo.startsWith("faltam") || baixo.includes("não conferidos") || baixo.includes("extrapola")
-        ? " alerta" : baixo.startsWith("verificação: ok") ? " ok" : "");
-      e.textContent = t;
-      linha.appendChild(e);
-    });
-    msg.appendChild(linha);
-    rolar();
-  }
+      <p class="aviso">Estimativa estatística com dados de Taiwan (2005), não uma decisão de crédito.</p>
+    </footer>
+  </div>
 
-  /* Demonstração: a MESMA pergunta respondida pelo Gemini puro (rota /api/sem_rag: sem RAG, sem modelo, sem verificação).
-     Aparece num cartão separado, marcado em amarelo, e NÃO entra no histórico da conversa. */
-  function botaoComparar(msg, pergunta) {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "botao comparar"; b.textContent = "↔ Comparar: responder sem RAG";
-    b.title = "Mostra a resposta do Gemini puro, sem a base de conhecimento, sem o modelo e sem a verificação";
-    b.addEventListener("click", async () => {
-      b.disabled = true; b.textContent = "Perguntando ao Gemini sem RAG…";
-      try {
-        const r = await fetch("/api/sem_rag", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mensagem: pergunta }) });
-        const d = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(d.erro || "Erro no servidor");
-        const m = document.createElement("div"); m.className = "msg semrag";
-        const rotulo = document.createElement("div"); rotulo.className = "rotulo-semrag";
-        rotulo.textContent = "Sem RAG · Gemini puro: não consultou a base, o dataset nem o modelo, e os números não foram conferidos.";
-        const corpo = document.createElement("div"); corpo.className = "corpo"; corpo.textContent = d.resposta;
-        m.append(rotulo, corpo);
-        msg.after(m);
-        mostrarEtapas(m, d.etapas);
-        b.remove();
-      } catch (e) { b.disabled = false; b.textContent = "↔ Tentar de novo sem RAG (" + e.message + ")"; }
-    });
-    msg.appendChild(b);
-  }
+  <script>
+  (() => {
+    /* =====================================================================
+       CONFIGURAÇÃO DA API — ajuste aqui para o formato do seu app.py
+       ===================================================================== */
+    const API = { chat: '/api/chat', semRag: '/api/sem_rag', saude: '/saude' };
 
-  function pensar() {
-    const msg = document.createElement("div");
-    msg.className = "msg pensando";
-    const pontos = document.createElement("span"); pontos.className = "pontos";
-    pontos.append(document.createElement("i"), document.createElement("i"), document.createElement("i"));
-    msg.append(pontos, document.createTextNode("Analisando…"));
-    trilho.appendChild(msg);
-    rolar();
-    return () => msg.remove();
-  }
+    // Corpo enviado ao POST /api/chat. O app.py lê o campo "mensagem" e o
+    // "historico" como lista de { papel: "user" | "model", texto }.
+    const montarCorpo = (pergunta, historico) => ({ mensagem: pergunta, historico });
 
-  function telaInicial() {
-    const d = document.createElement("section");
-    d.className = "inicio msg";
-    const h = document.createElement("h2"); h.textContent = "Como posso ajudar?";
-    const p = document.createElement("p");
-    p.textContent = "Pergunte sobre os dados de clientes de cartão de crédito ou descreva um cliente para estimar o risco de inadimplência.";
-    const lista = document.createElement("div"); lista.className = "sugestoes";
-    SUGESTOES.forEach(texto => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "pilula"; b.textContent = texto;
-      b.addEventListener("click", () => { entrada.value = texto; ajustarAltura(); form.requestSubmit(); });
-      lista.appendChild(b);
-    });
-    d.append(h, p, lista);
-    trilho.appendChild(d);
-  }
+    // Extrai o texto da resposta JSON do backend.
+    const lerResposta = (json) =>
+      json.resposta ?? json.answer ?? json.response ?? json.texto ?? json.mensagem ?? JSON.stringify(json, null, 2);
 
-  function ajustarAltura() {
-    entrada.style.height = "auto";
-    entrada.style.height = Math.min(entrada.scrollHeight, 160) + "px";
-  }
-  entrada.addEventListener("input", ajustarAltura);
-  entrada.addEventListener("keydown", (e) => {               // Enter envia; Shift+Enter quebra linha
-    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!botao.disabled) form.requestSubmit(); }
-  });
+    /* =====================================================================
+       Referências
+       ===================================================================== */
+    const app       = document.getElementById('app');
+    const conversa  = document.getElementById('conversa');
+    const form      = document.getElementById('formulario');
+    const campo     = document.getElementById('pergunta');
+    const enviar    = document.getElementById('enviar');
+    const espera    = document.getElementById('espera');
+    const status    = document.getElementById('status');
+    const statusTxt = document.getElementById('status-texto');
+    let historico = [];
+    let ocupado = false;
 
-  document.getElementById("nova").addEventListener("click", () => {     // esquece a conversa anterior
-    historico.length = 0;
-    trilho.textContent = "";
-    telaInicial();
-    caixa.scrollTop = 0;
-  });
+    /* =====================================================================
+       Fundo interativo — suaviza a posição do mouse e grava em CSS vars
+       ===================================================================== */
+    const menosMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const alvo  = { x: 0.5, y: 0.45 };
+    const atual = { x: 0.5, y: 0.45 };
+    let animando = false;
 
-  (async function checarServidor() {                                   // rota /saude: mostra se o app está acordado
-    const st = document.getElementById("status");
-    try {
-      const d = await (await fetch("/saude", { cache: "no-store" })).json();
-      st.className = "status on"; st.title = "Online · " + (d.modelo || "");
-    } catch { st.className = "status off"; st.title = "Offline"; }
-  })();
+    const passo = () => {
+      atual.x += (alvo.x - atual.x) * 0.12;
+      atual.y += (alvo.y - atual.y) * 0.12;
+      const s = app.style;
+      s.setProperty('--mx', atual.x.toFixed(4));
+      s.setProperty('--my', atual.y.toFixed(4));
+      s.setProperty('--dx', (atual.x - 0.5).toFixed(4));
+      s.setProperty('--dy', (atual.y - 0.5).toFixed(4));
+      if (Math.abs(alvo.x - atual.x) > 0.0005 || Math.abs(alvo.y - atual.y) > 0.0005) {
+        requestAnimationFrame(passo);
+      } else {
+        animando = false;
+      }
+    };
 
-  form.addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    const texto = entrada.value.trim();
-    if (!texto || botao.disabled) return;
-    const inicio = trilho.querySelector(".inicio");
-    if (inicio) inicio.remove();
-    criarMsg("user", texto);
-    entrada.value = ""; ajustarAltura();
-    botao.disabled = true;
-    const parar = pensar();
-    const avisoEspera = setTimeout(() => { espera.hidden = false; }, 6000);   // servidor dormindo no plano gratuito
-    try {
-      const limite = new AbortController();
-      const relogio = setTimeout(() => limite.abort(), 55000);              // desiste depois de 55 s
-      const r = await fetch("/api/chat", {
-        signal: limite.signal,
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mensagem: texto, historico })
+    if (!menosMovimento) {
+      app.addEventListener('pointermove', (e) => {
+        const r = app.getBoundingClientRect();
+        alvo.x = (e.clientX - r.left) / r.width;
+        alvo.y = (e.clientY - r.top) / r.height;
+        if (!animando) { animando = true; requestAnimationFrame(passo); }
       });
-      clearTimeout(relogio);
-      const dados = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(dados.erro || "Erro no servidor");
-      parar();
-      const resposta = criarMsg("model", dados.resposta);
-      mostrarEtapas(resposta, dados.etapas);
-      botaoComparar(resposta, texto);
-      historico.push({ papel: "user", texto }, { papel: "model", texto: dados.resposta });
-    } catch (e) {
-      parar();
-      criarMsg("erro", e.name === "AbortError" ? "O servidor demorou demais. Se o app estava dormindo, tente de novo." : e.message);
-    } finally {
-      clearTimeout(avisoEspera); espera.hidden = true;
-      botao.disabled = false;
-      if (matchMedia("(pointer: fine)").matches) entrada.focus();   // no celular não reabre o teclado
     }
-  });
 
-  telaInicial();
-</script>
+    /* =====================================================================
+       Campo de pergunta
+       ===================================================================== */
+    const ajustarAltura = () => {
+      campo.style.height = 'auto';
+      campo.style.height = campo.scrollHeight + 'px';
+      enviar.disabled = ocupado || !campo.value.trim();
+    };
+    campo.addEventListener('input', ajustarAltura);
+    campo.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
+    });
+
+    // Sugestões preenchem o campo
+    document.querySelectorAll('.pilula').forEach((b) => {
+      b.addEventListener('click', () => {
+        campo.value = b.dataset.pergunta;
+        ajustarAltura();
+        campo.focus();
+      });
+    });
+
+    /* =====================================================================
+       Mensagens
+       ===================================================================== */
+    const adicionarMensagem = (texto, tipo) => {
+      const linha = document.createElement('div');
+      linha.className = `mensagem mensagem--${tipo}`;
+      const balao = document.createElement('div');
+      balao.className = 'mensagem__balao';
+      balao.textContent = texto;               // textContent = sem injeção de HTML
+      linha.appendChild(balao);
+      conversa.appendChild(linha);
+      conversa.scrollTop = conversa.scrollHeight;
+      return balao;
+    };
+
+    /* 🔧 etapas: mostra por qual caminho do pipeline a resposta passou
+       (exigido pelo enunciado; um teste da bateria zera sem isso). */
+    const mostrarEtapas = (balao, etapas) => {
+      if (!Array.isArray(etapas) || !etapas.length) return;
+      const linha = document.createElement('div');
+      linha.className = 'etapas';
+      linha.appendChild(document.createTextNode('🔧 etapas:'));
+      etapas.forEach((t) => {
+        const item = document.createElement('span');
+        const b = String(t).toLowerCase();
+        const alerta = b.includes('erro') || b.startsWith('faltam') || b.includes('não conferidos') || b.includes('extrapola');
+        item.className = 'etapas__item' + (alerta ? ' etapas__item--alerta' : b.startsWith('verificação: ok') ? ' etapas__item--ok' : '');
+        item.textContent = t;
+        linha.appendChild(item);
+      });
+      balao.appendChild(linha);
+    };
+
+    /* Demonstração: a MESMA pergunta respondida pelo Gemini puro (POST /api/sem_rag:
+       sem RAG, sem modelo, sem verificação). Fica num balão separado, com borda
+       tracejada, logo abaixo da resposta, e NÃO entra no histórico da conversa. */
+    const botaoComparar = (balao, pergunta) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'botao-fantasma botao-comparar';
+      b.textContent = '↔ Comparar: responder sem RAG';
+      b.title = 'Mostra a resposta do Gemini puro, sem a base de conhecimento, sem o modelo e sem a verificação';
+      b.addEventListener('click', async () => {
+        b.disabled = true;
+        b.textContent = 'Perguntando ao Gemini sem RAG…';
+        try {
+          const resp = await fetch(API.semRag, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mensagem: pergunta }),
+          });
+          const json = await resp.json().catch(() => ({}));
+          if (!resp.ok) throw new Error(json.erro || `HTTP ${resp.status}`);
+          const linha = document.createElement('div');
+          linha.className = 'mensagem mensagem--sem-rag';
+          const novo = document.createElement('div');
+          novo.className = 'mensagem__balao';
+          const rotulo = document.createElement('span');
+          rotulo.className = 'mensagem__rotulo';
+          rotulo.textContent = 'Sem RAG · Gemini puro: não consultou a base, o dataset nem o modelo, e os números não foram conferidos.';
+          novo.append(rotulo, document.createTextNode(lerResposta(json)));
+          mostrarEtapas(novo, json.etapas);
+          linha.appendChild(novo);
+          balao.parentElement.after(linha);
+          b.remove();
+        } catch (erro) {
+          b.disabled = false;
+          b.textContent = `↔ Tentar de novo sem RAG (${erro.message})`;
+        }
+      });
+      balao.appendChild(b);
+    };
+
+    const indicadorDigitando = () => {
+      const balao = adicionarMensagem('', 'assistente');
+      balao.innerHTML = '<span class="digitando" aria-label="Pensando"><span></span><span></span><span></span></span>';
+      return balao.parentElement;
+    };
+
+    /* =====================================================================
+       Envio → POST /api/chat
+       ===================================================================== */
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pergunta = campo.value.trim();
+      if (!pergunta || ocupado) return;
+
+      app.dataset.modo = 'conversa';
+      adicionarMensagem(pergunta, 'usuario');
+      campo.value = '';
+      ocupado = true;
+      ajustarAltura();
+      const carregando = indicadorDigitando();
+      // Render gratuito: se o servidor estava dormindo, a 1ª resposta demora
+      const avisoEspera = setTimeout(() => { espera.hidden = false; }, 6000);
+      const limite = new AbortController();
+      const relogio = setTimeout(() => limite.abort(), 55000);   // desiste depois de 55 s
+
+      try {
+        const resp = await fetch(API.chat, {
+          method: 'POST',
+          signal: limite.signal,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(montarCorpo(pergunta, historico)),
+        });
+        const json = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(json.erro || `HTTP ${resp.status}`);   // o app.py manda o motivo em "erro"
+        const texto = lerResposta(json);
+        carregando.remove();
+        const balao = adicionarMensagem(texto, 'assistente');
+        mostrarEtapas(balao, json.etapas);
+        botaoComparar(balao, pergunta);
+        conversa.scrollTop = conversa.scrollHeight;
+        historico.push({ papel: 'user', texto: pergunta }, { papel: 'model', texto });
+      } catch (erro) {
+        carregando.remove();
+        const motivo = erro.name === 'AbortError' ? 'o servidor demorou demais; se ele estava dormindo, tente de novo' : erro.message;
+        adicionarMensagem(`Não foi possível obter a resposta (${motivo}). Tente novamente.`, 'assistente mensagem--erro');
+      } finally {
+        clearTimeout(relogio);
+        clearTimeout(avisoEspera);
+        espera.hidden = true;
+        ocupado = false;
+        ajustarAltura();
+        campo.focus();
+      }
+    });
+
+    /* =====================================================================
+       Nova conversa
+       ===================================================================== */
+    document.getElementById('nova-conversa').addEventListener('click', () => {
+      historico = [];
+      conversa.innerHTML = '';
+      app.dataset.modo = 'inicio';
+      campo.value = '';
+      ajustarAltura();
+      campo.focus();
+    });
+
+    // Celular: o texto de exemplo inteiro não cabe em uma linha do campo
+    if (matchMedia('(max-width: 720px)').matches) campo.placeholder = 'Escreva sua pergunta…';
+
+    /* =====================================================================
+       Status → GET /saude
+       ===================================================================== */
+    fetch(API.saude)
+      .then((r) => {
+        status.dataset.estado = r.ok ? 'ok' : 'erro';
+        statusTxt.textContent = r.ok ? 'Base conectada' : 'Serviço indisponível';
+      })
+      .catch(() => {
+        status.dataset.estado = 'erro';
+        statusTxt.textContent = 'Serviço indisponível';
+      });
+  })();
+  </script>
 </body>
 </html>
