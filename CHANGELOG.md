@@ -2,6 +2,26 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [SemVer](https://semver.org/lang/pt-BR/).
 
+## [1.2.0] - 2026-11-30
+
+### Adicionado
+- Etapas de cada resposta marcadas com 🔧 ("🔧 etapas: ..."), como pede o enunciado (#5).
+- Botão "↔ Comparar: responder sem RAG" embaixo de cada resposta, com a rota `/api/sem_rag` e a função `agente.responder_sem_rag()`, usada também por `comparar_sem_rag.py` (#5).
+- `gerar_gabarito.py`: gabarito de uma pergunta por categoria da bateria, calculado sem o Gemini (#5).
+- Itens 8 a 10 em "O que mudamos em relação ao kit" no README (#5).
+- Design system com tons claros (`static/design-system.css`), documentado em `DESIGN.md` (#7).
+- Checagem automática das etapas em `registrar_testes.py` e contagem de números sem fonte em `comparar_sem_rag.py` (#6).
+- Registro da bateria (`testes_registrados.md`) e comparação com e sem RAG (`comparacao_com_sem_rag.md`) gerados com o Gemini real e versionados (#6).
+
+### Alterado
+- Página simplificada sobre o design system: sem fundo animado, faixa do pipeline, bloco de números, abas e fontes externas (#7).
+- Prompt de resposta: previsões trazem probabilidade, métricas, casos reais e alertas; "faz sentido?" compara com os casos semelhantes; respostas não citam o "contexto" interno (#6).
+
+### Corrigido
+- Comparação sem RAG usa uma persona própria: com o prompt do agente, o Gemini puro só respondia "não tenho essa informação no contexto" (#6).
+- Ordem da bateria em `registrar_testes.py`: "faz sentido?" e "acompanhamento" passam a continuar a conversa do pedido completo (#6).
+- `registrar_testes.py` e `comparar_sem_rag.py` esperam e tentam de novo quando a cota do Gemini estoura (429) e salvam o resultado a cada pergunta (#6).
+
 ## [1.1.0] - 2026-11-25
 
 ### Adicionado

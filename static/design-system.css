@@ -1,0 +1,125 @@
+/* =====================================================================
+   Design system do Assistente de Risco de Crédito
+   ---------------------------------------------------------------------
+   Tudo o que define a "cara" do app fica aqui, em variáveis (tokens).
+   Para mudar uma cor ou um espaçamento no app inteiro, mude só o token.
+   Documentação: DESIGN.md (na raiz do projeto).
+   ===================================================================== */
+
+:root {
+  /* ---- Cores: base clara ---- */
+  --cor-fundo: #f7f9fb;          /* fundo da página */
+  --cor-superficie: #ffffff;     /* cartões, campo de texto */
+  --cor-superficie-2: #f1f5f9;   /* áreas sutis (balão do usuário, sugestões) */
+  --cor-borda: #e2e8f0;
+  --cor-borda-forte: #cbd5e1;
+
+  /* ---- Cores: texto ---- */
+  --cor-texto: #1e293b;
+  --cor-texto-2: #475569;
+  --cor-texto-suave: #94a3b8;
+
+  /* ---- Cores: destaque (azul claro) ---- */
+  --cor-primaria: #3b82c4;
+  --cor-primaria-forte: #2f6ea8;
+  --cor-primaria-clara: #e8f1fa;
+
+  /* ---- Cores: estados ---- */
+  --cor-sucesso: #2f855a;
+  --cor-sucesso-clara: #e9f6ee;
+  --cor-alerta: #b7791f;
+  --cor-alerta-clara: #fdf6e7;
+  --cor-erro: #c0392b;
+  --cor-erro-clara: #fdeeee;
+
+  /* ---- Tipografia ---- */
+  --fonte: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fonte-mono: ui-monospace, "SF Mono", Consolas, monospace;
+  --texto-xs: .75rem;
+  --texto-sm: .875rem;
+  --texto-md: 1rem;
+  --texto-lg: 1.25rem;
+  --texto-xl: 1.75rem;
+
+  /* ---- Espaçamento (escala de 4 px) ---- */
+  --esp-1: 4px;
+  --esp-2: 8px;
+  --esp-3: 12px;
+  --esp-4: 16px;
+  --esp-5: 24px;
+  --esp-6: 32px;
+  --esp-7: 48px;
+
+  /* ---- Formas e sombras ---- */
+  --raio-sm: 8px;
+  --raio-md: 12px;
+  --raio-lg: 18px;
+  --raio-total: 999px;
+  --sombra-sm: 0 1px 2px rgba(15, 23, 42, .05);
+  --sombra-md: 0 8px 24px -12px rgba(15, 23, 42, .15);
+  --foco: 0 0 0 3px var(--cor-primaria-clara);
+
+  /* ---- Layout ---- */
+  --largura-conteudo: 760px;
+  --transicao: .18s ease;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: var(--fonte);
+  font-size: var(--texto-md);
+  line-height: 1.6;
+  color: var(--cor-texto);
+  background: var(--cor-fundo);
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--cor-primaria-clara); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Botões ---------- */
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--esp-2);
+  height: 36px; padding: 0 var(--esp-4);
+  font: 500 var(--texto-sm) var(--fonte); color: var(--cor-texto-2);
+  background: var(--cor-superficie); border: 1px solid var(--cor-borda); border-radius: var(--raio-sm);
+  cursor: pointer; transition: border-color var(--transicao), color var(--transicao), background var(--transicao);
+}
+.botao:hover { border-color: var(--cor-borda-forte); color: var(--cor-texto); }
+.botao:focus-visible { outline: none; box-shadow: var(--foco); border-color: var(--cor-primaria); }
+.botao svg { width: 16px; height: 16px; }
+
+.botao-primario { background: var(--cor-primaria); border-color: var(--cor-primaria); color: #fff; }
+.botao-primario:hover { background: var(--cor-primaria-forte); border-color: var(--cor-primaria-forte); color: #fff; }
+.botao-primario:disabled { background: var(--cor-borda-forte); border-color: var(--cor-borda-forte); cursor: not-allowed; }
+
+.botao-icone { width: 40px; padding: 0; border-radius: var(--raio-total); }
+
+/* ---------- Sugestão (pílula clicável) ---------- */
+.pilula {
+  display: inline-block; padding: var(--esp-2) var(--esp-4);
+  font: 400 var(--texto-sm)/1.4 var(--fonte); color: var(--cor-texto-2); text-align: left;
+  background: var(--cor-superficie); border: 1px solid var(--cor-borda); border-radius: var(--raio-md);
+  cursor: pointer; transition: border-color var(--transicao), color var(--transicao), background var(--transicao);
+}
+.pilula:hover, .pilula:focus-visible { outline: none; border-color: var(--cor-primaria); color: var(--cor-primaria-forte); background: var(--cor-primaria-clara); }
+
+/* ---------- Etiqueta de etapa (🔧) ---------- */
+.etiqueta {
+  display: inline-block; padding: 2px var(--esp-2);
+  font: 400 var(--texto-xs) var(--fonte-mono); color: var(--cor-texto-2);
+  background: var(--cor-superficie-2); border-radius: var(--raio-sm);
+}
+.etiqueta.ok { color: var(--cor-sucesso); background: var(--cor-sucesso-clara); }
+.etiqueta.alerta { color: var(--cor-alerta); background: var(--cor-alerta-clara); }
+
+/* ---------- Avisos ---------- */
+.aviso { padding: var(--esp-2) var(--esp-3); font-size: var(--texto-sm); border-radius: var(--raio-sm);
+  color: var(--cor-alerta); background: var(--cor-alerta-clara); }
+.aviso.erro { color: var(--cor-erro); background: var(--cor-erro-clara); }
+
+/* ---------- Acessibilidade: menos movimento ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+}
