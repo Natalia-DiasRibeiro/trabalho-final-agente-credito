@@ -1,5 +1,5 @@
 Grupo: Natália Dias Ribeiro; Victor dos Santos Santin
-App: https://PREENCHER.onrender.com
-GitHub: https://github.com/PREENCHER/PREENCHER
-Commit entregue (hash): PREENCHER (rodem: git rev-parse --short HEAD)
-Chave reserva para a apresentação: sim/não
+App: https://trabalho-final-agente-credito.onrender.com
+GitHub: https://github.com/Natalia-DiasRibeiro/trabalho-final-agente-credito
+Commit entregue (hash): o commit final não pode conter o próprio hash; ver o links.txt enviado no Moodle
+Chave reserva para a apresentação: ver o links.txt enviado no Moodle
